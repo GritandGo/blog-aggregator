@@ -14,7 +14,7 @@ type commands struct {
 func (c *commands) run(s *state, cmd command) error {
 	val, ok := c.handlers[cmd.name]
 	if !ok {
-		return fmt.Errorf("command not found: %s", cmd)
+		return fmt.Errorf("command not found: %s", cmd.name)
 	}
 	return val(s, cmd)
 }
