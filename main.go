@@ -1,13 +1,18 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
-	"github.com/GritandGo/blog-aggregator/internal/config"
 	"os"
+
+	"github.com/GritandGo/blog-aggregator/internal/config"
+	"github.com/GritandGo/blog-aggregator/internal/database"
+	_ "github.com/lib/pq"
 )
 
 type state struct {
 	cfg *config.Config
+	db  *database.Queries
 }
 
 func main() {
@@ -17,8 +22,19 @@ func main() {
 		os.Exit(1)
 	}
 
+	dbURL := cfg.DbURL
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		os.Exit(1)
+	}
+	defer db.Close()
+
+	queries := database.New(db)
+
 	s := state{
 		cfg: &cfg,
+		db:  queries,
 	}
 
 	commandRegistry := commands{
@@ -26,7 +42,6 @@ func main() {
 	}
 
 	commandRegistry.register("login", handlerLogin)
-
 
 	userInput := os.Args
 	if len(userInput) < 2 {
