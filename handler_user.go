@@ -1,9 +1,15 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/GritandGo/blog-aggregator/internal/database"
 )
 
 // the function signature of all command handlers
@@ -12,12 +18,43 @@ func handlerLogin(s *state, cmd command) error {
 		return errors.New("the login handler expects a single argument, the username")
 	}
 
-	err := s.cfg.SetUser(cmd.args[0])
+	user, err := s.db.GetUser(context.Background(), cmd.args[0])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return err
+	}
+
+	err = s.cfg.SetUser(user.Name)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		return err
 
 	}
 	fmt.Println("username has been set")
+	return nil
+}
+
+func handlerRegister(s *state, cmd command) error {
+	if len(cmd.args) != 1 {
+		return errors.New("the register handler expects a single argument, the username")
+	}
+
+	user, err := s.db.CreateUser(context.Background(), database.CreateUserParams{
+		Name:      cmd.args[0],
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		ID:        uuid.New(),
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return err
+	}
+
+	err = s.cfg.SetUser(user.Name)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return err
+	}
+	fmt.Printf("User created: %+v\n", user)
 	return nil
 }
