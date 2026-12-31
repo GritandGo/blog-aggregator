@@ -58,3 +58,13 @@ func handlerRegister(s *state, cmd command) error {
 	fmt.Printf("User created: %+v\n", user)
 	return nil
 }
+
+func handlerDeleteUsers(s *state, cmd command) error {
+	err := s.db.DeleteUsers(context.Background())
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return err
+	}
+	fmt.Println("All users have been deleted")
+	return nil
+}
