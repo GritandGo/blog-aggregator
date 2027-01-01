@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/GritandGo/blog-aggregator/internal/database"
+	
 )
 
 // the function signature of all command handlers
@@ -66,5 +67,24 @@ func handlerDeleteUsers(s *state, cmd command) error {
 		return err
 	}
 	fmt.Println("All users have been deleted")
+	return nil
+}
+
+
+func handlerGetUsers(s *state, cmd command) error {
+	users, err := s.db.GetUsers(context.Background())
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		return err
+	}
+
+	for _, user := range users {
+		if user.Name == s.cfg.CurrentUserName {
+			fmt.Printf(" * %s (current)\n", user.Name)
+		} else {
+			fmt.Printf(" * %s\n", user.Name)
+		}
+	}
+		
 	return nil
 }
